@@ -1,0 +1,43 @@
+# config/config.yaml
+# All settings for Day 1 live here. Change values here, not in the code.
+
+paths:
+  raw_log: data/raw/BGL.log                  # the original BGL file you downloaded
+  processed_dir: data/processed              # every generated file goes in this folder
+  parsed: data/processed/parsed.parquet      # cleaned and structured log rows (Reader output)
+  templates: data/processed/templates.json   # template catalog (Drain3 + merge output)
+  features: data/processed/features.parquet  # 5 minute window features
+  findings: data/processed/findings.json     # final Day 1 findings, read by Day 2
+  run_summary: data/processed/run_summary.json  # agent activity, shown on the Home page
+  candidates: data/processed/candidates.json     # Doctor output, before the Skeptic checks
+  eda_summary: data/processed/eda_summary.json   # numbers for the Home and Explore pages
+  daily_metrics: data/processed/daily_metrics.parquet  # per day volume and error counts
+  verified: data/processed/verified.json         # Skeptic output, every candidate with a verdict
+  validation: data/processed/validation.json     # scores against the BGL labels
+
+reader:
+  chunk_size: 200000     # lines read per chunk, keeps memory low
+  max_lines: null        # null = read everything. Put 100000 for a quick test run
+
+template_mining:         # Drain3 settings
+  depth: 4               # how deep the Drain parse tree goes
+  sim_th: 0.4            # how similar two lines must be to share a template (0 to 1)
+  max_children: 100      # max branches per tree node
+
+semantic_merge:          # MiniLM + DBSCAN settings
+  model_name: all-MiniLM-L6-v2   # small and fast sentence embedding model
+  eps: 0.15              # max cosine distance for two templates to merge
+  min_samples: 1         # 1 means a lone template still forms its own cluster
+
+features:
+  window_minutes: 5      # size of each time slice
+
+doctor:                  # anomaly detection settings
+  z_threshold: 3.0       # a window this many standard deviations above normal is flagged
+  contamination: 0.02    # expected share of anomalous windows for Isolation Forest
+  n_estimators: 200      # number of trees in Isolation Forest
+  random_seed: 42        # makes results repeatable
+
+skeptic:                 # verification settings
+  persistence_windows: 2        # anomaly must last at least this many windows to be trusted
+  noisy_template_share: 0.5     # if one common template makes up this share, treat as noise

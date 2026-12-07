@@ -1,0 +1,13 @@
+# big raw dataset, never commit
+data/raw/*
+!data/raw/.gitkeep
+
+# generated artifacts
+data/processed/*
+!data/processed/.gitkeep
+
+__pycache__/
+*.pyc
+.venv/
+.env
+.ipynb_checkpoints/
